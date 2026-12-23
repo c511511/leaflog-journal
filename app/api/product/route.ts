@@ -2,7 +2,6 @@ import { z } from "zod";
 import {
   sameSite,
   authorized,
-  limit,
   bytes,
   Problem,
   failure,
@@ -24,7 +23,6 @@ export async function POST(r: Request) {
     } catch {
       throw new Problem(400, "Enter a product name or barcode.");
     }
-    await limit("product", 24, 3600);
     try {
       return Response.json(
         "id" in input

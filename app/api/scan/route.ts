@@ -3,7 +3,6 @@ import {
   authorized,
   bytes,
   failure,
-  limit,
   Problem,
   sameSite,
 } from "../../../lib/security";
@@ -25,7 +24,6 @@ export async function POST(r: Request) {
       photo.at(-1) !== 217
     )
       throw new Problem(400, "Invalid JPEG image.");
-    await limit("scan", 6, 86400);
     return Response.json(await scan(photo), {
       headers: { "Cache-Control": "no-store" },
     });

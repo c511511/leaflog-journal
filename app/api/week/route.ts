@@ -3,7 +3,6 @@ import {
   authorized,
   bytes,
   failure,
-  limit,
   Problem,
   sameSite,
 } from "../../../lib/security";
@@ -27,7 +26,6 @@ export async function POST(r: Request) {
     const key = process.env.GEMINI_API_KEY?.trim();
     if (!key || process.env.GEMINI_FREE_PROJECT_CONFIRMED !== "true")
       throw new Problem(503, "Configure the free Gemini project first.");
-    await limit("week", 3, 86400);
     const client = new GoogleGenAI({
       apiKey: key,
       httpOptions: { timeout: 35000, retryOptions: { attempts: 1 } },

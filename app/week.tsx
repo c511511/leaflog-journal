@@ -116,7 +116,7 @@ export default function Week({
         <h2>Meal patterns</h2>
         <p className="fine">
           {report.logged
-            ? "Send this week’s meal names, foods, portions and averages to Gemini for habit suggestions. Up to three reviews per 24 hours."
+            ? "Send this week’s meal names, foods, portions and averages to Gemini for habit suggestions."
             : "Log a meal this week to get a review."}
         </p>
         {loginForm || (

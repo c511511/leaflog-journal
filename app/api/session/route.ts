@@ -3,7 +3,7 @@ import {
   authorized,
   bytes,
   failure,
-  limit,
+  limitLoginAttempts,
   matches,
   Problem,
   sameSite,
@@ -35,7 +35,7 @@ export async function POST(r: Request) {
   try {
     sameSite(r);
     const password = (await bytes(r, 1024)).toString();
-    await limit("login", 12, 900);
+    await limitLoginAttempts();
     if (!matches(password)) throw new Problem(401, "Incorrect password.");
     return session(await token(), 86400);
   } catch (e) {

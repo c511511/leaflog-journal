@@ -85,18 +85,14 @@ export async function bytes(r: Request, max: number) {
   return Buffer.concat(chunks);
 }
 // One atomic increment and expiration per bucket across all serverless instances.
-export async function limit(
-  bucket: "login" | "scan" | "week" | "product",
-  maximum: number,
-  seconds: number,
-) {
+export async function limitLoginAttempts() {
   const url = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL,
     token =
       process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
   if (!url?.startsWith("https://") || !token)
     throw new Problem(
       503,
-      "Configure the free quota store before signing in or scanning.",
+      "Configure the free quota store to use this endpoint.",
     );
   const script =
     "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]) end; return n";
@@ -107,7 +103,7 @@ export async function limit(
       Authorization: "Bearer " + token,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(["EVAL", script, 1, "leaflog:v1:" + bucket, seconds]),
+    body: JSON.stringify(["EVAL", script, 1, "leaflog:v1:login", 900]),
     signal: AbortSignal.timeout(5000),
   });
   if (!res.ok)
@@ -115,15 +111,9 @@ export async function limit(
   const { result } = await res.json();
   if (!Number.isInteger(result) || result < 1)
     throw new Problem(503, "Usage limits are temporarily unavailable.");
-  if (result > maximum)
+  if (result > 12)
     throw new Problem(
       429,
-      bucket === "scan"
-        ? "Six scans used. Try again after the 24-hour window resets."
-        : bucket === "week"
-          ? "Three weekly reviews used. Try again after the 24-hour window resets."
-          : bucket === "product"
-            ? "Product lookup limit reached. Try again in an hour."
-            : "Sign-in limit reached. Try again in 15 minutes.",
+      "Sign-in limit reached. Try again in 15 minutes.",
     );
 }
