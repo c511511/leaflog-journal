@@ -108,7 +108,7 @@ export default function Page() {
     const d = new Date();
     edit({
       id: crypto.randomUUID(),
-      date: day,
+      date: day || localDay(d),
       time: d.toTimeString().slice(0, 5),
       name: title,
       items,

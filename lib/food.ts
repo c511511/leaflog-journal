@@ -31,6 +31,7 @@ export const units = {
 } as const;
 export type Nutrient = keyof typeof units;
 export const keys = Object.keys(units) as Nutrient[];
+export const macros = ["Calories", "Protein", "Carbohydrates", "Fat"] as const;
 export const amount = z.number().min(0).max(1000000);
 export const valuesSchema = z.partialRecord(
   z.enum(keys as [Nutrient, ...Nutrient[]]),
@@ -45,6 +46,8 @@ export const itemSchema = z.object({
   packageSize: z.string().max(120),
   portion: z.number().positive().max(10000),
   nutrients: valuesSchema,
+  estimatedKeys: z.array(z.enum(keys)).optional(),
+  photoPortion: z.string().max(220).optional(),
   origin: z.enum([
     "Published reference",
     "Visible label · unverified",

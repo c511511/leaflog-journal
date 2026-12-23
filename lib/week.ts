@@ -47,6 +47,7 @@ export function analysisInput(report: ReturnType<typeof weeklyReport>) {
           servings: i.portion,
           basis: i.basis,
           origin: i.origin,
+          estimatedKeys: i.estimatedKeys,
         })),
       })),
     ),
@@ -79,6 +80,10 @@ export const weeklyInput = z
                 servings: z.number().positive().max(10000),
                 basis: name,
                 origin: z.string().max(32),
+                estimatedKeys: z
+                  .array(z.enum(keys))
+                  .max(keys.length)
+                  .optional(),
               }),
             )
             .min(1)

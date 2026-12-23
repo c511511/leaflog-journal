@@ -5,6 +5,7 @@ import { Trash2, Plus } from "lucide-react";
 import {
   blank,
   keys,
+  macros,
   mealSchema,
   portions,
   sum,
@@ -25,7 +26,9 @@ function FoodEditor({
   signIn: () => void;
   matches: Candidate[];
 }) {
-  const [mode, setMode] = useState("servings");
+  const [mode, setMode] = useState(
+    item.photoPortion && item.grams ? "grams" : "servings",
+  );
   function change(p: Partial<Item>, corrected = false) {
     update({
       ...item,
@@ -34,6 +37,7 @@ function FoodEditor({
         ? {
             origin: "Entered by you" as const,
             sources: [],
+            estimatedKeys: undefined,
             note: "Reference edited by you.",
           }
         : {}),
@@ -63,8 +67,16 @@ function FoodEditor({
         />
       </label>
       <p className="fine">
-        {item.packageSize} {item.origin} · per {item.basis}
+        {item.packageSize}{" "}
+        {item.origin === "Unverified estimate" ? "AI estimate" : item.origin} ·
+        per {item.basis}
       </p>
+      {item.photoPortion && (
+        <p className="fine">
+          Photo estimate: {item.photoPortion}. Adjust the quantity to what you
+          ate.
+        </p>
+      )}
       <div className="pair">
         <label>
           Measure
@@ -122,8 +134,19 @@ function FoodEditor({
         </a>
       ))}
       <p className="fine">
+        Values per {item.basis}:{" "}
         {Object.entries(item.nutrients)
-          .map(([k, v]) => k + " " + v + " " + units[k as keyof typeof units])
+          .map(
+            ([k, v]) =>
+              k +
+              " " +
+              v +
+              " " +
+              units[k as keyof typeof units] +
+              (item.estimatedKeys?.includes(k as keyof typeof units)
+                ? " (AI estimate)"
+                : ""),
+          )
           .join(" · ") || "No nutrient values available yet."}
       </p>
       <ProductLookup
@@ -301,6 +324,23 @@ export default function Review({
           : Math.round(energy.value) +
             " kcal" +
             (energy.partial ? " (partial)" : "")}
+      </p>
+      <p className="fine">
+        {macros
+          .slice(1)
+          .map((k) => {
+            const t = sum(meal.items, k);
+            return (
+              k +
+              " " +
+              (t.value === null
+                ? "unknown"
+                : Number(t.value.toFixed(1)) +
+                  " g" +
+                  (t.partial ? " (partial)" : ""))
+            );
+          })
+          .join(" · ")}
       </p>
       {error && <p role="alert">{error}</p>}
       <button className="primary" disabled={busy || !meal.items.length}>

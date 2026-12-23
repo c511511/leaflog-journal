@@ -20,6 +20,8 @@ export function applyLabel(item: Item, label: ProductLabel): Item {
   const p = label.product;
   return {
     ...item,
+    estimatedKeys: undefined,
+    photoPortion: undefined,
     basis: label.basis,
     grams: label.grams,
     packageServings: label.packageServings,
