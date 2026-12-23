@@ -17,6 +17,7 @@ export default function Week({
   online,
   auth,
   signIn,
+  loginForm,
   expired,
   shift,
   openDay,
@@ -26,6 +27,7 @@ export default function Week({
   online: boolean;
   auth: boolean;
   signIn: () => void;
+  loginForm: React.ReactNode;
   expired: () => void;
   shift: (n: number) => void;
   openDay: (d: string) => void;
@@ -117,19 +119,21 @@ export default function Week({
             ? "Send this week’s meal names, foods, portions and averages to Gemini for habit suggestions. Up to three reviews per 24 hours."
             : "Log a meal this week to get a review."}
         </p>
-        <button
-          className="primary"
-          disabled={!online || !report.logged || busy}
-          onClick={analyze}
-        >
-          {busy
-            ? "Reviewing meals…"
-            : !online
-              ? "Analysis requires internet"
-              : !auth
-                ? "Sign in for analysis"
-                : "Analyze this week"}
-        </button>
+        {loginForm || (
+          <button
+            className="primary"
+            disabled={!online || (auth && !report.logged) || busy}
+            onClick={analyze}
+          >
+            {busy
+              ? "Reviewing meals…"
+              : !online
+                ? "Analysis requires internet"
+                : !auth
+                  ? "Sign in for analysis"
+                  : "Analyze this week"}
+          </button>
+        )}
         {error && <p role="alert">{error}</p>}
         {result && (
           <div aria-live="polite">

@@ -201,6 +201,37 @@ export default function Page() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  const loginForm = loginOpen && (
+    <form onSubmit={signIn} className="editor">
+      <p className="fine">Use your personal Leaflog password.</p>
+      {error && <p role="alert">{error}</p>}
+      <label>
+        Personal password
+        <input
+          type="password"
+          required
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => pass(e.target.value)}
+        />
+      </label>
+      <div className="chips">
+        <button disabled={!!busy}>
+          {weekly ? "Sign in" : "Sign in & scan"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            ask(false);
+            pending.current = null;
+            pass("");
+          }}
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
   return (
     <main>
       <header>
@@ -239,7 +270,7 @@ export default function Page() {
           )}
         </div>
       </header>
-      {error && (
+      {error && !loginOpen && (
         <div role="alert" className="notice">
           {error} <button onClick={() => alert("")}>Dismiss</button>
         </div>
@@ -269,35 +300,7 @@ export default function Page() {
           ))}
         </nav>
       )}
-      {loginOpen && (
-        <form onSubmit={signIn} className="editor">
-          <label>
-            Personal password
-            <input
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => pass(e.target.value)}
-            />
-          </label>
-          <div className="chips">
-            <button disabled={!!busy}>
-              {weekly ? "Sign in" : "Sign in & scan"}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                ask(false);
-                pending.current = null;
-                pass("");
-              }}
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      )}
+      {!weekly && loginForm}
       {draft ? (
         <Review
           initial={draft}
@@ -319,7 +322,11 @@ export default function Page() {
           online={online}
           auth={auth}
           shift={shift}
-          signIn={() => ask(true)}
+          loginForm={loginForm}
+          signIn={() => {
+            alert("");
+            ask(true);
+          }}
           expired={() => {
             login(false);
             ask(true);
