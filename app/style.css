@@ -426,3 +426,7 @@ input[hidden] {
     flex-wrap: wrap;
   }
 }
+nav button[aria-pressed="true"] {
+  background: var(--hero);
+  color: #f6f8e6;
+}

@@ -28,9 +28,12 @@ import {
 import { readMeals, saveMeal, deleteMeal } from "../lib/storage";
 import { preparePhoto } from "../lib/photo";
 import Review from "./review";
+import Week from "./week";
+import { weekDays } from "../lib/week";
 const fmt = (v: number) =>
   Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(v);
 export default function Page() {
+  const [weekly, setWeekly] = useState(false);
   const [day, date] = useState(""),
     [meals, list] = useState<Meal[]>([]),
     [ready, loaded] = useState(false),
@@ -246,6 +249,55 @@ export default function Page() {
           Offline · Your journal is available. Scanning resumes online.
         </p>
       )}
+      {!draft && (
+        <nav aria-label="Journal view" className="chips mt-4">
+          {["Day", "Week"].map((v, i) => (
+            <button
+              key={v}
+              aria-pressed={weekly === Boolean(i)}
+              disabled={!ready || !!busy}
+              onClick={() => {
+                setWeekly(Boolean(i));
+                ask(false);
+                pass("");
+                pending.current = null;
+                alert("");
+              }}
+            >
+              {v}
+            </button>
+          ))}
+        </nav>
+      )}
+      {loginOpen && (
+        <form onSubmit={signIn} className="editor">
+          <label>
+            Personal password
+            <input
+              type="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => pass(e.target.value)}
+            />
+          </label>
+          <div className="chips">
+            <button disabled={!!busy}>
+              {weekly ? "Sign in" : "Sign in & scan"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                ask(false);
+                pending.current = null;
+                pass("");
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
       {draft ? (
         <Review
           initial={draft}
@@ -257,6 +309,25 @@ export default function Page() {
             date(m.date);
             edit(null);
             report("Meal saved on this device.");
+          }}
+        />
+      ) : weekly && day ? (
+        <Week
+          key={weekDays(day)[0]}
+          day={day}
+          meals={meals}
+          online={online}
+          auth={auth}
+          shift={shift}
+          signIn={() => ask(true)}
+          expired={() => {
+            login(false);
+            ask(true);
+          }}
+          openDay={(d) => {
+            date(d);
+            setWeekly(false);
+            ask(false);
           }}
         />
       ) : (
@@ -382,33 +453,6 @@ export default function Page() {
               }}
             />
           </section>
-          {loginOpen && (
-            <form onSubmit={signIn} className="editor">
-              <label>
-                Personal password
-                <input
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => pass(e.target.value)}
-                />
-              </label>
-              <div className="chips">
-                <button disabled={!!busy}>Sign in & scan</button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    ask(false);
-                    pending.current = null;
-                    pass("");
-                  }}
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          )}
           <p role="status" className="fine">
             {busy || status}
           </p>

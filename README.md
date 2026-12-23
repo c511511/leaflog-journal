@@ -38,3 +38,9 @@ The server enforces six scan attempts per 24-hour window and twelve sign-in atte
 ## Provider references
 
 [Gemini model](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite) · [Search grounding](https://ai.google.dev/gemini-api/docs/google-search) · [Pricing and free-tier eligibility](https://ai.google.dev/gemini-api/docs/pricing) · [Vercel CLI](https://vercel.com/docs/cli/deploy)
+
+## Weekly review
+
+Select Week for the Monday–Sunday period containing the selected journal date. Each nutrient average uses logged days for which every recorded food has a value for that nutrient. Unlogged days and incomplete totals are excluded. The day count shows the denominator. Select a daily entry to return to its journal.
+
+Weekly totals work offline. Tap Analyze this week to send only the selected week's meal names, dates and times, food names, portions, reference descriptions, value origins and computed averages to Gemini. No photos or source URLs are included. The review stays in the current view. Analysis requires the personal session and confirmed free Google project and has a separate limit of three requests per 24 hours.
