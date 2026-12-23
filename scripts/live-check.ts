@@ -54,12 +54,13 @@ async function run() {
       body: new Uint8Array(jpeg),
     }),
   );
+  const result = await response.json();
   assert.equal(
     response.status,
     200,
-    "Authenticated scan failed (HTTP " + response.status + ")",
+    "Authenticated scan failed (HTTP " + response.status + "): " + result.error,
   );
-  const { items } = await response.json();
+  const { items } = result;
   const parsed = itemSchema.array().min(1).parse(items);
   assert.ok(
     parsed.some((i) => /oat/i.test(i.name)),

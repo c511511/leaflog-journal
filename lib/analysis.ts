@@ -221,12 +221,52 @@ export async function scan(data: Buffer) {
       "Configure a Gemini key from a project with billing disabled first.",
     );
   const client = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY,
+    apiKey: process.env.GEMINI_API_KEY.trim(),
     httpOptions: { timeout: 35000, retryOptions: { attempts: 1 } },
   });
   return analyze(
     data,
-    (p) => client.models.generateContent(p),
+    async (p) => {
+      try {
+        return await client.models.generateContent(p);
+      } catch (err) {
+        const status = Number((err as { status?: number })?.status);
+        const message = err instanceof Error ? err.message : "";
+        if (/API_KEY_INVALID|API key not valid|API key expired/i.test(message))
+          throw new Problem(
+            503,
+            "Google rejected the Gemini API key. Replace the key in Vercel and redeploy.",
+          );
+        if (status === 429)
+          throw new Problem(
+            429,
+            "Google's free quota is unavailable. Check the project's rate limits or try again later.",
+          );
+        if (status === 404)
+          throw new Problem(
+            503,
+            "This Gemini model is unavailable to the configured project.",
+          );
+        if (status === 403)
+          throw new Problem(
+            503,
+            "Google denied API access. Check the key restrictions and project permissions.",
+          );
+        if (status === 400)
+          throw new Problem(
+            502,
+            /schema/i.test(message)
+              ? "Google rejected the structured response schema."
+              : "Google rejected the image request. Check API access and try another image.",
+          );
+        throw new Problem(
+          503,
+          "Gemini could not complete this request" +
+            (Number.isInteger(status) ? " (HTTP " + status + ")" : "") +
+            ". Try again later.",
+        );
+      }
+    },
     process.env.FREE_SEARCH_ENABLED === "true",
   );
 }
