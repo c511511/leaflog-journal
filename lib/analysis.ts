@@ -56,7 +56,9 @@ function jsonConfig(schema: z.ZodType) {
   delete json.$schema;
   return {
     responseMimeType: "application/json",
-    responseJsonSchema: json,
+    systemInstruction:
+      "Return exactly one JSON object matching this schema. Include every required field. Use null for unknown nullable fields. Schema: " +
+      JSON.stringify(json),
     maxOutputTokens: 8192,
   };
 }
