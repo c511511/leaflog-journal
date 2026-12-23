@@ -1,4 +1,6 @@
 "use client";
+import { candidateSchema, type Candidate } from "../lib/label";
+
 import { useEffect, useRef, useState } from "react";
 import {
   Camera,
@@ -38,6 +40,7 @@ export default function Page() {
     [meals, list] = useState<Meal[]>([]),
     [ready, loaded] = useState(false),
     [draft, edit] = useState<Meal | null>(null),
+    [matches, setMatches] = useState<Record<string, Candidate[]>>({}),
     [suggestions, links] = useState(""),
     [error, alert] = useState(""),
     [status, report] = useState(""),
@@ -133,6 +136,14 @@ export default function Page() {
       }
       if (!r.ok) throw Error(body.error || "Scan failed.");
       const items = itemSchema.array().min(1).parse(body.items);
+      setMatches(
+        Object.fromEntries(
+          Object.entries(body.matches || {}).map(([k, v]) => [
+            k,
+            candidateSchema.array().parse(v),
+          ]),
+        ),
+      );
       links(body.suggestions || "");
       start(items, items[0].name);
     } catch (e) {
@@ -217,7 +228,7 @@ export default function Page() {
       </label>
       <div className="chips">
         <button disabled={!!busy}>
-          {weekly ? "Sign in" : "Sign in & scan"}
+          {weekly || draft ? "Sign in" : "Sign in & scan"}
         </button>
         <button
           type="button"
@@ -304,6 +315,12 @@ export default function Page() {
       {draft ? (
         <Review
           initial={draft}
+          matches={matches}
+          signIn={() => {
+            login(false);
+            ask(true);
+            window.scrollTo(0, 0);
+          }}
           suggestions={suggestions}
           close={() => edit(null)}
           save={async (m) => {
@@ -470,6 +487,7 @@ export default function Page() {
                 disabled={!ready || !!busy}
                 onClick={() => {
                   links("");
+                  setMatches({});
                   start([blank()], "");
                 }}
               >
@@ -493,6 +511,7 @@ export default function Page() {
                       className="meal"
                       onClick={() => {
                         links("");
+                        setMatches({});
                         edit(m);
                       }}
                     >

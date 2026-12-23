@@ -86,7 +86,7 @@ export async function bytes(r: Request, max: number) {
 }
 // One atomic increment and expiration per bucket across all serverless instances.
 export async function limit(
-  bucket: "login" | "scan" | "week",
+  bucket: "login" | "scan" | "week" | "product",
   maximum: number,
   seconds: number,
 ) {
@@ -122,6 +122,8 @@ export async function limit(
         ? "Six scans used. Try again after the 24-hour window resets."
         : bucket === "week"
           ? "Three weekly reviews used. Try again after the 24-hour window resets."
-          : "Sign-in limit reached. Try again in 15 minutes.",
+          : bucket === "product"
+            ? "Product lookup limit reached. Try again in an hour."
+            : "Sign-in limit reached. Try again in 15 minutes.",
     );
 }

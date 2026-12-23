@@ -1,3 +1,5 @@
+import ProductLookup from "./product-lookup";
+import type { Candidate } from "../lib/label";
 import { useState } from "react";
 import { Trash2, Plus } from "lucide-react";
 import {
@@ -14,10 +16,14 @@ function FoodEditor({
   item,
   update,
   remove,
+  signIn,
+  matches,
 }: {
   item: Item;
   update: (i: Item) => void;
   remove: () => void;
+  signIn: () => void;
+  matches: Candidate[];
 }) {
   const [mode, setMode] = useState("servings");
   function change(p: Partial<Item>, corrected = false) {
@@ -115,6 +121,18 @@ function FoodEditor({
           {s.title} ↗{" "}
         </a>
       ))}
+      <p className="fine">
+        {Object.entries(item.nutrients)
+          .map(([k, v]) => k + " " + v + " " + units[k as keyof typeof units])
+          .join(" · ") || "No nutrient values available yet."}
+      </p>
+      <ProductLookup
+        key={item.name}
+        item={item}
+        update={update}
+        signIn={signIn}
+        initial={matches}
+      />
       <details>
         <summary>Edit reference values</summary>
         <label>
@@ -172,11 +190,15 @@ function FoodEditor({
 export default function Review({
   initial,
   suggestions,
+  signIn,
+  matches,
   save,
   close,
 }: {
   initial: Meal;
   suggestions: string;
+  signIn: () => void;
+  matches: Record<string, Candidate[]>;
   save: (m: Meal) => Promise<void>;
   close: () => void;
 }) {
@@ -243,6 +265,8 @@ export default function Review({
         <FoodEditor
           key={index}
           item={item}
+          signIn={signIn}
+          matches={matches[item.name] || []}
           update={(i) =>
             set({
               ...meal,
